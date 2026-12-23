@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>สื่อการเรียนรู้แบบอินเทอร์แอกทีฟ: การเคลื่อนที่แบบฮาร์มอนิกอย่างง่าย (SHM)</title>
+    
+    <!-- Google Fonts: Prompt & Sarabun -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:ital,wght@0,300;0,400;0,600;1,400&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'Sarabun', 'sans-serif'],
+                        sarabun: ['Sarabun', 'sans-serif'],
+                        mono: ['Fira Code', 'monospace']
+                    },
+                    colors: {
+                        physics: {
+                            bg: '#0B0F19',
+                            card: '#111827',
+                            border: '#1F2937',
+                            cyan: '#06B6D4',
+                            emerald: '#10B981',
+                            amber: '#F59E0B',
+                            rose: '#F43F5E',
+                            purple: '#8B5CF6'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- FontAwesome CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- KaTeX CDN for Academic Math Equations -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+    <style>
+        /* Custom styles for canvas and scrolling */
+        canvas {
+            touch-action: none;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #111827;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #374151;
+            border-radius: 3px;
+        }
+        .katex-display {
+            margin: 0.5em 0 !important;
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 4px 0;
+        }
+    </style>
+</head>
+<body class="bg-[#0B0F19] text-gray-100 font-sans min-h-screen flex flex-col antialiased">
+
+    <!-- Navbar Header -->
+    <header class="border-b border-gray-800 bg-gray-900/80 backdrop-blur sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap justify-between items-center gap-4">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+                    <i class="fa-solid to-wave-pulse text-white text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold bg-gradient-to-r from-cyan-400 via-blue-400 to-purple-400 bg-clip-text text-transparent">
+                        Simple Harmonic Motion Lab
+                    </h1>
+                    <p class="text-xs text-gray-400 font-sarabun">สื่อการเรียนรู้เชิงปฏิสัมพันธ์: การเคลื่อนที่แบบฮาร์มอนิกอย่างง่าย & กราฟความสัมพันธ์</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-2">
+                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-cyan-900/50 text-cyan-300 border border-cyan-700/50">
+                    <i class="fa-solid fa-atom mr-1.5 animate-spin"></i> Interactive Physics
+                </span>
+                <button onclick="scrollToSection('theory-tabs')" class="px-3 py-1.5 text-xs font-medium bg-gray-800 hover:bg-gray-700 text-gray-200 rounded-lg transition border border-gray-700">
+                    <i class="fa-solid fa-book-open mr-1"></i> เนื้อหาบทเรียน
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-grow w-full space-y-6">
+
+        <!-- Simulation & Controls Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- Left Panel: Interactive Simulation & Real-time Graphs (8 cols) -->
+            <div class="lg:col-span-8 space-y-6">
+
+                <!-- 1. Interactive Simulation Canvas Card -->
+                <div class="bg-gray-900 border border-gray-800 rounded-2xl p-4 sm:p-5 shadow-xl relative overflow-hidden">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-full bg-cyan-400 animate-pulse"></span>
+                            <h2 class="text-base font-semibold text-gray-200">
+                                1. การจำลองวงกลมอ้างอิง (UCM) & มวลติดสปริง (Spring-Mass System)
+                            </h2>
+                        </div>
+                        <div class="flex items-center gap-2 text-xs text-gray-400">
+                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span> x (ตำแหน่ง)</span>
+                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> v (ความเร็ว)</span>
+                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> a (ความเร่ง)</span>
+                        </div>
+                    </div>
+
+                    <!-- Canvas Container -->
+                    <div class="relative bg-slate-950 rounded-xl border border-gray-800/80 overflow-hidden flex items-center justify-center min-h-[320px]">
+                        <canvas id="simCanvas" class="w-full h-[340px] block cursor-crosshair"></canvas>
+                        
+                        <!-- Real-time HUD Overlay -->
+                        <div class="absolute top-3 left-3 bg-gray-900/85 backdrop-blur-sm border border-gray-800 rounded-lg p-2.5 text-xs font-mono space-y-1 shadow-lg text-gray-300">
+                            <div>เวลา <span class="text-gray-400">(t)</span>: <span id="hud-time" class="text-cyan-400 font-bold">0.00</span> s</div>
+                            <div>มุมเฟส <span class="text-gray-400">(θ)</span>: <span id="hud-phase" class="text-purple-400 font-bold">0.0°</span></div>
+                            <div>ความถี่เชิงมุม <span class="text-gray-400">(ω)</span>: <span id="hud-omega" class="text-emerald-400 font-bold">0.00</span> rad/s</div>
+                        </div>
+
+                        <div class="absolute top-3 right-3 bg-gray-900/85 backdrop-blur-sm border border-gray-800 rounded-lg p-2.5 text-xs font-mono space-y-1 shadow-lg text-gray-300">
+                            <div><span class="text-cyan-400 font-semibold">x(t):</span> <span id="hud-x" class="text-white">0.00</span> m</div>
+                            <div><span class="text-amber-400 font-semibold">v(t):</span> <span id="hud-v" class="text-white">0.00</span> m/s</div>
+                            <div><span class="text-rose-400 font-semibold">a(t):</span> <span id="hud-a" class="text-white">0.00</span> m/s²</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Real-Time Aligned Graphs Card -->
+                <div class="bg-gray-900 border border-gray-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-chart-line text-cyan-400"></i>
+                            <h2 class="text-base font-semibold text-gray-200">
+                                2. กราฟความสัมพันธ์เรียลไทม์ (x-t, v-t, a-t) & เฟส
+                            </h2>
+                        </div>
+                        <div class="flex items-center gap-2 text-xs">
+                            <button id="toggle-keypoints-btn" class="px-2.5 py-1 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded border border-gray-700 transition">
+                                <i class="fa-solid fa-location-dot text-rose-400 mr-1"></i> แสดงจุดสำคัญบนกราฟ
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Graph Canvas Container -->
+                    <div class="relative bg-slate-950 rounded-xl border border-gray-800/80 p-2 overflow-hidden">
+                        <canvas id="graphCanvas" class="w-full h-[360px] block"></canvas>
+                    </div>
+
+                    <!-- Dynamic Phase Explanation Banner -->
+                    <div id="phase-explanation" class="p-3 bg-gray-850 border border-gray-800 rounded-xl text-xs text-gray-300 leading-relaxed font-sarabun flex items-start gap-2">
+                        <i class="fa-solid fa-circle-info text-cyan-400 text-sm mt-0.5"></i>
+                        <div>
+                            <strong>ความสัมพันธ์เฟส (Phase Relationship):</strong> 
+                            ความเร็ว <span class="text-amber-400 font-semibold">v(t)</span> มีเฟสนำหน้า การกระจัด <span class="text-cyan-400 font-semibold">x(t)</span> อยู่ <span class="text-emerald-400 font-mono">π/2 rad (90°)</span> 
+                            และ ความเร่ง <span class="text-rose-400 font-semibold">a(t)</span> มีเฟสตรงข้ามกับ <span class="text-cyan-400 font-semibold">x(t)</span> อยู่ <span class="text-purple-400 font-mono">π rad (180°)</span> 
+                            สังเกตได้จากเส้นแนวตั้ง (Time Cursor) ที่ลากตัดทั้ง 3 กราฟพร้อมกัน
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Right Panel: Control Dashboard & Parameters (4 cols) -->
+            <div class="lg:col-span-4 space-y-6">
+
+                <!-- Main Simulation Control Card -->
+                <div class="bg-gray-900 border border-gray-800 rounded-2xl p-5 shadow-xl space-y-5">
+                    <h3 class="text-sm font-semibold text-gray-300 uppercase tracking-wider flex items-center gap-2 border-b border-gray-800 pb-2">
+                        <i class="fa-sliders text-cyan-400"></i> แผงควบคุมและพารามิเตอร์
+                    </h3>
+
+                    <!-- Play/Pause/Reset Action Buttons -->
+                    <div class="grid grid-cols-4 gap-2">
+                        <button id="btn-play" class="col-span-2 py-2.5 px-3 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white rounded-xl font-medium shadow-md shadow-cyan-900/30 transition flex items-center justify-center gap-2 text-sm">
+                            <i id="play-icon" class="fa-solid fa-play"></i> <span id="play-text">เล่น</span>
+                        </button>
+                        <button id="btn-step" class="py-2.5 px-2 bg-gray-800 hover:bg-gray-700 text-gray-200 rounded-xl font-medium border border-gray-700 transition flex items-center justify-center gap-1 text-xs" title="ขยับทีละเฟรม">
+                            <i class="fa-solid fa-forward-step"></i> Step
+                        </button>
+                        <button id="btn-reset" class="py-2.5 px-2 bg-gray-800 hover:bg-gray-700 text-gray-200 rounded-xl font-medium border border-gray-700 transition flex items-center justify-center gap-1 text-xs" title="รีเซ็ต">
+                            <i class="fa-solid fa-rotate-left"></i> รีเซ็ต
+                        </button>
+                    </div>
+
+                    <!-- Base Function Selection (Sine vs Cosine) -->
+                    <div class="space-y-1.5">
+                        <label class="text-xs font-medium text-gray-400">ฟังก์ชันสมการเริ่มต้น (Base Function)</label>
+                        <div class="grid grid-cols-2 gap-2 p-1 bg-slate-950 rounded-xl border border-gray-800 text-xs">
+                            <button id="func-cos" class="py-2 rounded-lg font-mono font-medium transition text-center bg-cyan-600 text-white shadow">
+                                x = A cos(ωt + φ)
+                            </button>
+                            <button id="func-sin" class="py-2 rounded-lg font-mono font-medium transition text-center text-gray-400 hover:text-white">
+                                x = A sin(ωt + φ)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Sliders Section -->
+                    <div class="space-y-4 pt-1">
+                        <!-- Amplitude Slider -->
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-xs">
+                                <span class="text-gray-300">แอมพลิจูด (A)</span>
+                                <span id="val-A" class="font-mono text-cyan-400 font-semibold">2.00 m</span>
+                            </div>
+                            <input type="range" id="slider-A" min="0.5" max="4.0" step="0.1" value="2.0" class="w-full accent-cyan-500 bg-gray-800 rounded-lg cursor-pointer h-2">
+                        </div>
+
+                        <!-- Spring Constant Slider -->
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-xs">
+                                <span class="text-gray-300">ค่าคงตัวสปริง (k)</span>
+                                <span id="val-k" class="font-mono text-emerald-400 font-semibold">10.0 N/m</span>
+                            </div>
+                            <input type="range" id="slider-k" min="2.0" max="30.0" step="0.5" value="10.0" class="w-full accent-emerald-500 bg-gray-800 rounded-lg cursor-pointer h-2">
+                        </div>
+
+                        <!-- Mass Slider -->
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-xs">
+                                <span class="text-gray-300">มวลวัตถุ (m)</span>
+                                <span id="val-m" class="font-mono text-amber-400 font-semibold">2.00 kg</span>
+                            </div>
+                            <input type="range" id="slider-m" min="0.5" max="10.0" step="0.1" value="2.0" class="w-full accent-amber-500 bg-gray-800 rounded-lg cursor-pointer h-2">
+                        </div>
+
+                        <!-- Initial Phase Slider -->
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-xs">
+                                <span class="text-gray-300">เฟสเริ่มต้น (φ)</span>
+                                <span id="val-phi" class="font-mono text-purple-400 font-semibold">0.0° (0 rad)</span>
+                            </div>
+                            <input type="range" id="slider-phi" min="0" max="360" step="15" value="0" class="w-full accent-purple-500 bg-gray-800 rounded-lg cursor-pointer h-2">
+                        </div>
+                    </div>
+
+                    <!-- Toggle Vector Displays -->
+                    <div class="pt-3 border-t border-gray-800 space-y-2">
+                        <label class="text-xs font-medium text-gray-400">แสดงผลบนโมเดล (Vectors)</label>
+                        <div class="grid grid-cols-3 gap-2 text-xs">
+                            <label class="flex items-center gap-1.5 p-2 bg-slate-950 border border-gray-800 rounded-lg cursor-pointer hover:border-gray-700">
+                                <input type="checkbox" id="chk-vec-x" checked class="accent-cyan-500 rounded">
+                                <span class="text-cyan-400 font-medium">Vector x</span>
+                            </label>
+                            <label class="flex items-center gap-1.5 p-2 bg-slate-950 border border-gray-800 rounded-lg cursor-pointer hover:border-gray-700">
+                                <input type="checkbox" id="chk-vec-v" checked class="accent-amber-500 rounded">
+                                <span class="text-amber-400 font-medium">Vector v</span>
+                            </label>
+                            <label class="flex items-center gap-1.5 p-2 bg-slate-950 border border-gray-800 rounded-lg cursor-pointer hover:border-gray-700">
+                                <input type="checkbox" id="chk-vec-a" checked class="accent-rose-500 rounded">
+                                <span class="text-rose-400 font-medium">Vector a</span>
+                            </label>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Calculated Parameters Card -->
+                <div class="bg-gray-900 border border-gray-800 rounded-2xl p-5 shadow-xl space-y-3">
+                    <h3 class="text-xs font-semibold text-gray-400 uppercase tracking-wider flex items-center justify-between border-b border-gray-800 pb-2">
+                        <span>ค่าทางกายภาพที่คำนวณได้</span>
+                        <i class="fa-solid fa-calculator text-cyan-400"></i>
+                    </h3>
+
+                    <div class="grid grid-cols-2 gap-3 font-mono text-xs">
+                        <div class="p-2.5 bg-slate-950 rounded-xl border border-gray-800/80">
+                            <div class="text-gray-400 text-[11px] font-sans">ความเร็วเชิงมุม (ω)</div>
+                            <div id="calc-omega" class="text-emerald-400 text-sm font-bold mt-0.5">2.24 rad/s</div>
+                            <div class="text-[10px] text-gray-500 mt-0.5 font-sans">√(k / m)</div>
+                        </div>
+                        <div class="p-2.5 bg-slate-950 rounded-xl border border-gray-800/80">
+                            <div class="text-gray-400 text-[11px] font-sans">คาบการสั่น (T)</div>
+                            <div id="calc-period" class="text-cyan-400 text-sm font-bold mt-0.5">2.80 s</div>
+                            <div class="text-[10px] text-gray-500 mt-0.5 font-sans">2π / ω</div>
+                        </div>
+                        <div class="p-2.5 bg-slate-950 rounded-xl border border-gray-800/80">
+                            <div class="text-gray-400 text-[11px] font-sans">ความถี่ (f)</div>
+                            <div id="calc-freq" class="text-purple-400 text-sm font-bold mt-0.5">0.36 Hz</div>
+                            <div class="text-[10px] text-gray-500 mt-0.5 font-sans">1 / T</div>
+                        </div>
+                        <div class="p-2.5 bg-slate-950 rounded-xl border border-gray-800/80">
+                            <div class="text-gray-400 text-[11px] font-sans">พลังงานรวม (E)</div>
+                            <div id="calc-energy" class="text-amber-400 text-sm font-bold mt-0.5">20.00 J</div>
+                            <div class="text-[10px] text-gray-500 mt-0.5 font-sans">½ k A²</div>
+                        </div>
+                        <div class="p-2.5 bg-slate-950 rounded-xl border border-gray-800/80">
+                            <div class="text-gray-400 text-[11px] font-sans">ความเร็วสูงสุด (v_max)</div>
+                            <div id="calc-vmax" class="text-amber-300 text-sm font-bold mt-0.5">4.47 m/s</div>
+                            <div class="text-[10px] text-gray-500 mt-0.5 font-sans">ω · A</div>
+                        </div>
+                        <div class="p-2.5 bg-slate-950 rounded-xl border border-gray-800/80">
+                            <div class="text-gray-400 text-[11px] font-sans">ความเร่งสูงสุด (a_max)</div>
+                            <div id="calc-amax" class="text-rose-400 text-sm font-bold mt-0.5">10.00 m/s²</div>
+                            <div class="text-[10px] text-gray-500 mt-0.5 font-sans">ω² · A</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Section 3: Educational Deep Dive Tabs -->
+        <section id="theory-tabs" class="bg-gray-900 border border-gray-800 rounded-2xl shadow-2xl overflow-hidden mt-8">
+            
+            <!-- Tab Navigation Header -->
+            <div class="flex border-b border-gray-800 bg-slate-950 overflow-x-auto custom-scrollbar">
+                <button onclick="switchTab('tab-proofs')" id="tab-btn-proofs" class="tab-btn px-6 py-4 text-sm font-semibold flex items-center gap-2 border-b-2 border-cyan-500 text-cyan-400 bg-gray-900/50 whitespace-nowrap transition">
+                    <i class="fa-solid fa-square-root-variable"></i> แท็บที่ 1: การพิสูจน์สมการเชิงคณิตศาสตร์
+                </button>
+                <button onclick="switchTab('tab-graph-guide')" id="tab-btn-graph-guide" class="tab-btn px-6 py-4 text-sm font-semibold flex items-center gap-2 border-b-2 border-transparent text-gray-400 hover:text-gray-200 whitespace-nowrap transition">
+                    <i class="fa-solid fa-chart-area"></i> แท็บที่ 2: วิธีอ่านค่า & สร้างสมการจากกราฟ
+                </button>
+                <button onclick="switchTab('tab-other-harmonics')" id="tab-btn-other-harmonics" class="tab-btn px-6 py-4 text-sm font-semibold flex items-center gap-2 border-b-2 border-transparent text-gray-400 hover:text-gray-200 whitespace-nowrap transition">
+                    <i class="fa-solid fa-diagram-project"></i> แท็บที่ 3: ฮาร์มอนิกประเภทอื่นๆ (Damped & Forced)
+                </button>
+            </div>
+
+            <!-- Tab Content Body -->
+            <div class="p-6 sm:p-8 font-sarabun leading-relaxed text-gray-300">
+
+                <!-- TAB 1: Mathematical Proofs -->
+                <div id="tab-proofs" class="tab-content space-y-8">
+                    <div class="border-b border-gray-800 pb-4">
+                        <h3 class="text-xl font-bold text-white font-sans flex items-center gap-2">
+                            <span class="px-2.5 py-1 bg-cyan-950 text-cyan-400 rounded-lg text-sm border border-cyan-800">พิสูจน์คณิตศาสตร์</span>
+                            การพิสูจน์สมการการเคลื่อนที่แบบฮาร์มอนิกอย่างง่าย (SHM)
+                        </h3>
+                        <p class="text-sm text-gray-400 mt-1">
+                            การสั่นแบบ SHM สามารถอธิบายและพิสูจน์ได้ 2 แนวทางหลัก: ทางเรขาคณิตจากเงาของวงกลม และทางแคลคูลัสจากกฎของนิวตัน
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        
+                        <!-- Method 1: Reference Circle Projection -->
+                        <div class="bg-slate-950 border border-gray-800 rounded-xl p-6 space-y-4">
+                            <div class="flex items-center gap-2 text-cyan-400 font-sans font-semibold border-b border-gray-800 pb-2">
+                                <span class="w-6 h-6 rounded-full bg-cyan-900/60 text-cyan-300 flex items-center justify-center text-xs">1</span>
+                                <h4>วิธีที่ 1: พิสูจน์จากเรขาคณิตวงกลมอ้างอิง (Projection of UCM)</h4>
+                            </div>
+                            
+                            <p class="text-sm text-gray-300">
+                                เมื่อวัตถุเคลื่อนที่เป็นวงกลมด้วยความเร็วเชิงมุมคงตัว $\omega$ รัศมี $A$ ตำแหน่งเงาหรือโปรเจกชันบนแกนสั่น (เช่น แกน y) คือ:
+                            </p>
+
+                            <div class="bg-gray-900/90 p-4 rounded-lg font-mono text-sm border border-gray-800 space-y-2">
+                                <div class="text-gray-400 text-xs">// 1. การกระจัด (Displacement):</div>
+                                <div id="math-ucm-x">$$y(t) = A \sin(\theta) = A \sin(\omega t + \phi)$$</div>
+                                
+                                <div class="text-gray-400 text-xs mt-3">// 2. ความเร็ว (Velocity): จากความเร็วเส้นสัมผัส $v_T = \omega A$</div>
+                                <div id="math-ucm-v">$$v_y(t) = v_T \cos(\omega t + \phi) = \omega A \cos(\omega t + \phi)$$</div>
+
+                                <div class="text-gray-400 text-xs mt-3">// 3. ความเร่ง (Acceleration): จากความเร่งสู่ศูนย์กลาง $a_c = \omega^2 A$ เข้าสู่ศูนย์กลาง</div>
+                                <div id="math-ucm-a">$$a_y(t) = -a_c \sin(\omega t + \phi) = -\omega^2 A \sin(\omega t + \phi)$$</div>
+                            </div>
+
+                            <div class="p-3 bg-cyan-950/30 border border-cyan-800/50 rounded-lg text-xs text-cyan-200">
+                                <strong>สรุปความสัมพันธ์สำคัญ:</strong> 
+                                เมื่อแทน $y(t) = A \sin(\omega t + \phi)$ ลงในสมการความเร่ง จะได้:
+                                <div class="text-center text-sm font-bold text-cyan-400 my-1 font-mono">$$a(t) = -\omega^2 y(t)$$</div>
+                                นี่คือเงื่อนไขหัวใจสำคัญที่สุดของการเคลื่อนที่แบบ Simple Harmonic Motion (ความเร่งแปรผันตรงกับการกระจัดแต่มีทิศทางตรงกันข้าม)
+                            </div>
+                        </div>
+
+                        <!-- Method 2: Calculus & Differential Equations -->
+                        <div class="bg-slate-950 border border-gray-800 rounded-xl p-6 space-y-4">
+                            <div class="flex items-center gap-2 text-emerald-400 font-sans font-semibold border-b border-gray-800 pb-2">
+                                <span class="w-6 h-6 rounded-full bg-emerald-900/60 text-emerald-300 flex items-center justify-center text-xs">2</span>
+                                <h4>วิธีที่ 2: พิสูจน์จากกฎของนิวตันและสปริง (Differential Equation)</h4>
+                            </div>
+
+                            <p class="text-sm text-gray-300">
+                                จากแรงดึงกลับของสปริงตามกฎของฮุก (Hooke's Law) $F = -kx$ และกฎข้อที่สองของนิวตัน $F = m a$:
+                            </p>
+
+                            <div class="bg-gray-900/90 p-4 rounded-lg font-mono text-sm border border-gray-800 space-y-2">
+                                <div id="math-diff-1">$$m \frac{d^2x}{dt^2} = -kx \implies \frac{d^2x}{dt^2} + \frac{k}{m}x = 0$$</div>
+                                
+                                <p class="text-xs text-gray-400 font-sans">กำหนดให้ความเร็วเชิงมุม $\omega^2 = \frac{k}{m}$ จะได้สมการเชิงอนุพันธ์อันดับสอง:</p>
+                                <div id="math-diff-2">$$\frac{d^2x}{dt^2} + \omega^2 x = 0$$</div>
+
+                                <p class="text-xs text-gray-400 font-sans">คำตอบทั่วไปของสมการนี้คือ:</p>
+                                <div id="math-diff-sol">$$x(t) = A \cos(\omega t + \phi)$$</div>
+
+                                <p class="text-xs text-gray-400 font-sans">หาอนุพันธ์เทียบกับเวลา $t$ (Derivative):</p>
+                                <div id="math-diff-deriv">
+                                    $$v(t) = \frac{dx}{dt} = -A \omega \sin(\omega t + \phi)$$
+                                    $$a(t) = \frac{dv}{dt} = \frac{d^2x}{dt^2} = -A \omega^2 \cos(\omega t + \phi) = -\omega^2 x(t)$$
+                                </div>
+                            </div>
+
+                            <div class="p-3 bg-emerald-950/30 border border-emerald-800/50 rounded-lg text-xs text-emerald-200">
+                                <strong>ข้อสังเกตทางแคลคูลัส:</strong> 
+                                อนุพันธ์อันดับหนึ่ง $\frac{dx}{dt}$ คือความชันของกราฟ $x-t$ ซึ่งให้ค่าความเร็ว $v$ และอนุพันธ์อันดับสอง $\frac{d^2x}{dt^2}$ คือความชันของกราฟ $v-t$ ซึ่งให้ค่าความเร่ง $a$
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- TAB 2: Graph to Equation Guide & Interactive Tool -->
+                <div id="tab-graph-guide" class="tab-content hidden space-y-8">
+                    <div class="border-b border-gray-800 pb-4">
+                        <h3 class="text-xl font-bold text-white font-sans flex items-center gap-2">
+                            <span class="px-2.5 py-1 bg-amber-950 text-amber-400 rounded-lg text-sm border border-amber-800">คู่มือวิเคราะห์</span>
+                            ขั้นตอนการสร้างสมการคณิตศาสตร์จากกราฟ SHM
+                        </h3>
+                        <p class="text-sm text-gray-400 mt-1">
+                            เรียนรู้ 4 ขั้นตอนมาตรฐานในการถอดรหัสพารามิเตอร์ $A, T, \omega, \phi$ จากกราฟความสัมพันธ์ระหว่างตำแหน่งกับเวลา
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
+                        <!-- Step 1 -->
+                        <div class="p-4 bg-slate-950 border border-gray-800 rounded-xl space-y-2">
+                            <div class="text-amber-400 font-mono font-bold text-sm">ขั้นตอนที่ 1: หา A</div>
+                            <h5 class="text-white font-semibold text-sm font-sans">หาแอมพลิจูด (Amplitude)</h5>
+                            <p class="text-xs text-gray-400">
+                                อ่านค่ายอดสูงสุด (Peak) ของกราฟจากแนวแกนสมดุล ($y=0$) ถึงยอดคลื่น 
+                                <br><span class="text-amber-300 font-mono">A = y_max</span>
+                            </p>
+                        </div>
+                        <!-- Step 2 -->
+                        <div class="p-4 bg-slate-950 border border-gray-800 rounded-xl space-y-2">
+                            <div class="text-amber-400 font-mono font-bold text-sm">ขั้นตอนที่ 2: หา T</div>
+                            <h5 class="text-white font-semibold text-sm font-sans">หาคาบการสั่น (Period)</h5>
+                            <p class="text-xs text-gray-400">
+                                วัดระยะเวลาทางแกนนอน (เวลา t) สำหรับการสั่นครบ 1 รอบเต็ม (จากยอดถึงยอด หรือจุดตัดขึ้นถึงจุดตัดขึ้นถัดไป)
+                            </p>
+                        </div>
+                        <!-- Step 3 -->
+                        <div class="p-4 bg-slate-950 border border-gray-800 rounded-xl space-y-2">
+                            <div class="text-amber-400 font-mono font-bold text-sm">ขั้นตอนที่ 3: หา ω</div>
+                            <h5 class="text-white font-semibold text-sm font-sans">คำนวณ ความเร็วเชิงมุม</h5>
+                            <p class="text-xs text-gray-400">
+                                คำนวณอัตราเร็วเชิงมุมจากคาบ $T$ หรือ ความถี่ $f$:
+                                <br><span class="text-amber-300 font-mono">ω = 2π / T = 2πf</span>
+                            </p>
+                        </div>
+                        <!-- Step 4 -->
+                        <div class="p-4 bg-slate-950 border border-gray-800 rounded-xl space-y-2">
+                            <div class="text-amber-400 font-mono font-bold text-sm">ขั้นตอนที่ 4: หา φ</div>
+                            <h5 class="text-white font-semibold text-sm font-sans">หามุมเฟสเริ่มต้น</h5>
+                            <p class="text-xs text-gray-400">
+                                ดูค่า $x(0)$ ที่เวลา $t=0$:
+                                <br>• ถ้า $x(0) = A \rightarrow \phi = 0$ (Cos)
+                                <br>• ถ้า $x(0) = 0$ เพิ่มขึ้น $\rightarrow \phi = 0$ (Sin)
+                                <br>• ทั่วไป: $\phi = \arcsin(x(0)/A)$
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Example Solver Card -->
+                    <div class="bg-slate-950 border border-gray-800 rounded-xl p-6 space-y-4">
+                        <div class="flex items-center justify-between border-b border-gray-800 pb-3">
+                            <h4 class="font-semibold text-white font-sans flex items-center gap-2">
+                                <i class="fa-solid fa-wand-magic-sparkles text-amber-400"></i> ตัวอย่างแบบอินเทอร์แอกทีฟ: ถอดสมการจากพารามิเตอร์ปัจจุบัน
+                            </h4>
+                            <span class="text-xs font-mono bg-amber-950 text-amber-300 border border-amber-800 px-2.5 py-1 rounded-md">Live Solver</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                            <div class="space-y-3 font-mono text-sm">
+                                <div class="p-3 bg-gray-900 rounded-lg border border-gray-800 space-y-1">
+                                    <div class="text-xs font-sans text-gray-400">1. ค่าที่อ่านได้จากกราฟขณะนี้:</div>
+                                    <div class="text-cyan-400">Amplitude (A) = <span id="guide-a">2.00</span> m</div>
+                                    <div class="text-emerald-400">Period (T) = <span id="guide-t">2.80</span> s</div>
+                                    <div class="text-purple-400">Phase (φ) = <span id="guide-phi">0.00</span> rad</div>
+                                </div>
+
+                                <div class="p-3 bg-gray-900 rounded-lg border border-gray-800 space-y-1">
+                                    <div class="text-xs font-sans text-gray-400">2. คำนวณความเร็วเชิงมุม (ω):</div>
+                                    <div class="text-white">ω = 2π / <span id="guide-t-val">2.80</span> = <span id="guide-omega" class="text-emerald-400 font-bold">2.24</span> rad/s</div>
+                                </div>
+                            </div>
+
+                            <div class="p-4 bg-gray-900/90 rounded-xl border border-gray-800 space-y-3">
+                                <div class="text-xs text-gray-400 font-sans">3. สมการการเคลื่อนที่ที่สมบูรณ์แบบ:</div>
+                                <div id="math-constructed-eq" class="text-base text-cyan-300 font-mono py-2 bg-slate-950 px-3 rounded-lg border border-gray-800 text-center">
+                                    $$x(t) = 2.00 \cos(2.24 t + 0.00)$$
+                                </div>
+                                <div id="math-velocity-eq" class="text-xs text-amber-300 font-mono py-1.5 bg-slate-950 px-3 rounded-lg border border-gray-800 text-center">
+                                    $$v(t) = -4.47 \sin(2.24 t + 0.00)$$
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 3: Other Harmonic Motions (Damped & Driven/Resonance) -->
+                <div id="tab-other-harmonics" class="tab-content hidden space-y-8">
+                    <div class="border-b border-gray-800 pb-4">
+                        <h3 class="text-xl font-bold text-white font-sans flex items-center gap-2">
+                            <span class="px-2.5 py-1 bg-purple-950 text-purple-400 rounded-lg text-sm border border-purple-800">เปรียบเทียบฮาร์มอนิก</span>
+                            การเคลื่อนที่แบบฮาร์มอนิกประเภทอื่นๆ (Other Harmonic Motions)
+                        </h3>
+                        <p class="text-sm text-gray-400 mt-1">
+                            ในชีวิตจริง ระบบมักมีความต้านทาน (ความหน่วง) หรือมีแรงภายนอกมากระทำ มาเรียนรู้ความแตกต่างของฮาร์มอนิกแต่ละรูปแบบ
+                        </p>
+                    </div>
+
+                    <!-- Interactive Comparative Chart & Controls -->
+                    <div class="bg-slate-950 border border-gray-800 rounded-xl p-5 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <label class="text-xs font-medium text-gray-300">เลือกประเภทการสั่น:</label>
+                                <select id="harmonic-type-select" class="bg-gray-900 text-cyan-400 text-xs font-semibold rounded-lg px-3 py-1.5 border border-gray-700 focus:outline-none">
+                                    <option value="shm">1. Simple Harmonic (SHM - ไม่มีความหน่วง)</option>
+                                    <option value="underdamped">2. Underdamped (สั่นแบบหน่วงน้อย)</option>
+                                    <option value="critically_damped">3. Critically Damped (หน่วงวิกฤต - ไม่สั่น)</option>
+                                    <option value="overdamped">4. Overdamped (หน่วงมาก - ค่อยๆ คลาย)</option>
+                                    <option value="resonance">5. Driven & Resonance (ถูกบังคับ + สั่นพ้อง)</option>
+                                </select>
+                            </div>
+                            <div id="damping-slider-container" class="flex items-center gap-2 text-xs">
+                                <span class="text-gray-400">สัมประสิทธิ์ความหน่วง (b):</span>
+                                <input type="range" id="slider-b" min="0.1" max="5.0" step="0.1" value="0.5" class="w-28 accent-purple-500 bg-gray-800 rounded">
+                                <span id="val-b" class="font-mono text-purple-400 w-10">0.5</span>
+                            </div>
+                        </div>
+
+                        <!-- Mini Canvas for Comparative Motion -->
+                        <div class="relative bg-gray-900 rounded-lg border border-gray-800 p-2 overflow-hidden">
+                            <canvas id="otherHarmonicCanvas" class="w-full h-[220px] block"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Theoretical Cards Breakdown -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        
+                        <!-- Card 1: SHM -->
+                        <div class="bg-slate-950 border border-gray-800 rounded-xl p-5 space-y-3">
+                            <div class="flex items-center gap-2 text-cyan-400 font-bold font-sans">
+                                <i class="fa-solid fa-infinity"></i>
+                                <h4>1. Simple Harmonic Motion (SHM)</h4>
+                            </div>
+                            <p class="text-xs text-gray-300 leading-relaxed">
+                                <strong>ไม่มีการสูญเสียพลังงาน ($b = 0$):</strong> แอมพลิจูด $A$ คงที่ตลอดกาล พลังงานกลรวมรักษาไว้สมบูรณ์แบบ ($E = \frac{1}{2}kA^2$)
+                            </p>
+                            <div class="p-2.5 bg-gray-900 rounded-lg text-xs font-mono text-cyan-300 border border-gray-800 text-center">
+                                $$x(t) = A \cos(\omega t + \phi)$$
+                            </div>
+                        </div>
+
+                        <!-- Card 2: Damped -->
+                        <div class="bg-slate-950 border border-gray-800 rounded-xl p-5 space-y-3">
+                            <div class="flex items-center gap-2 text-purple-400 font-bold font-sans">
+                                <i class="fa-solid fa-chart-line-down"></i>
+                                <h4>2. Damped Harmonic Motion</h4>
+                            </div>
+                            <p class="text-xs text-gray-300 leading-relaxed">
+                                <strong>มีความต้านทาน ($F_{damp} = -bv$):</strong> พลังงานถูกลดทอนด้วยความหน่วง แอมพลิจูดลดลงแบบ Exponential 
+                                <br>• <strong>Underdamped:</strong> สั่นโดยแอมพลิจูดค่อยๆ เล็กลง
+                                <br>• <strong>Critical:</strong> คลายตัวกลับจุดสมดุลเร็วที่สุดโดยไม่สั่น
+                            </p>
+                            <div class="p-2.5 bg-gray-900 rounded-lg text-xs font-mono text-purple-300 border border-gray-800 text-center">
+                                $$x(t) = A e^{-\frac{b}{2m}t} \cos(\omega' t + \phi)$$
+                            </div>
+                        </div>
+
+                        <!-- Card 3: Forced & Resonance -->
+                        <div class="bg-slate-950 border border-gray-800 rounded-xl p-5 space-y-3">
+                            <div class="flex items-center gap-2 text-rose-400 font-bold font-sans">
+                                <i class="fa-solid fa-bolt"></i>
+                                <h4>3. Driven Motion & Resonance</h4>
+                            </div>
+                            <p class="text-xs text-gray-300 leading-relaxed">
+                                <strong>มีแรงภายนอกมากระทำ ($F_{ext} = F_0 \cos \omega_d t$):</strong> 
+                                เมื่อความถี่ขับ $\omega_d$ เท่ากับความถี่ธรรมชาติ $\omega_0 = \sqrt{k/m}$ จะเกิด <strong>การสั่นพ้อง (Resonance)</strong> แอมพลิจูดจะพุ่งสูงขึ้นสูงสุด
+                            </p>
+                            <div class="p-2.5 bg-gray-900 rounded-lg text-xs font-mono text-rose-300 border border-gray-800 text-center">
+                                $$A_{max} \approx \frac{F_0}{b \omega_0} \quad (\text{at } \omega_d = \omega_0)$$
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-gray-800 bg-gray-900/50 py-6 mt-12 text-center text-xs text-gray-500 font-sarabun">
+        <div class="max-w-7xl mx-auto px-4 space-y-2">
+            <p>สื่อการเรียนรู้เชิงปฏิสัมพันธ์ฟิสิกส์: การเคลื่อนที่แบบฮาร์มอนิกอย่างง่าย (Simple Harmonic Motion Lab)</p>
+            <p class="text-gray-600">ออกแบบและพัฒนาเพื่อการศึกษาความสัมพันธ์ทางคณิตศาสตร์ เรขาคณิตวงกลมอ้างอิง และแคลคูลัส</p>
+        </div>
+    </footer>
+
+    <!-- Application Logic Script -->
+    <script>
+        /**
+         * SHM Interactive Engine & Canvas Renderer
+         */
+
+        // State Parameters
+        const state = {
+            A: 2.0,           // Amplitude (m)
+            k: 10.0,          // Spring constant (N/m)
+            m: 2.0,           // Mass (kg)
+            phi: 0.0,         // Phase offset (rad)
+            baseFunc: 'cos',  // 'cos' or 'sin'
+            
+            // Time Controls
+            t: 0.0,           // Current time (s)
+            dt: 0.02,         // Time step (s)
+            isPlaying: true,  // Play/Pause flag
+            speed: 1.0,
+
+            // Visual Toggles
+            showVecX: true,
+            showVecV: true,
+            showVecA: true,
+            showKeyPoints: false,
+
+            // History Buffer for Graphs
+            history: [],
+            maxHistoryLength: 400,
+
+            // Other Harmonic Tab State
+            otherType: 'underdamped',
+            b: 0.5,           // Damping coefficient
+            otherT: 0.0,
+            otherHistory: []
+        };
+
+        // Canvas Elements
+        let simCanvas, simCtx;
+        let graphCanvas, graphCtx;
+        let otherCanvas, otherCtx;
+
+        // Calculated physics variables
+        function getPhysics() {
+            const omega = Math.sqrt(state.k / state.m);
+            const period = (2 * Math.PI) / omega;
+            const freq = 1 / period;
+            const energy = 0.5 * state.k * state.A * state.A;
+            const vMax = omega * state.A;
+            const aMax = omega * omega * state.A;
+            return { omega, period, freq, energy, vMax, aMax };
+        }
+
+        // Calculate instantaneous x, v, a at time t
+        function getInstantaneous(tVal) {
+            const { omega } = getPhysics();
+            const phase = omega * tVal + state.phi;
+            
+            let x, v, a;
+            if (state.baseFunc === 'cos') {
+                x = state.A * Math.cos(phase);
+                v = -state.A * omega * Math.sin(phase);
+                a = -state.A * omega * omega * Math.cos(phase);
+            } else {
+                x = state.A * Math.sin(phase);
+                v = state.A * omega * Math.cos(phase);
+                a = -state.A * omega * omega * Math.sin(phase);
+            }
+            return { x, v, a, phase };
+        }
+
+        // DOM Elements
+        const el = {
+            sliderA: document.getElementById('slider-A'),
+            sliderK: document.getElementById('slider-k'),
+            sliderM: document.getElementById('slider-m'),
+            sliderPhi: document.getElementById('slider-phi'),
+            sliderB: document.getElementById('slider-b'),
+            
+            valA: document.getElementById('val-A'),
+            valK: document.getElementById('val-k'),
+            valM: document.getElementById('val-m'),
+            valPhi: document.getElementById('val-phi'),
+            valB: document.getElementById('val-b'),
+
+            btnPlay: document.getElementById('btn-play'),
+            btnStep: document.getElementById('btn-step'),
+            btnReset: document.getElementById('btn-reset'),
+            btnCos: document.getElementById('func-cos'),
+            btnSin: document.getElementById('func-sin'),
+            btnKeypoints: document.getElementById('toggle-keypoints-btn'),
+
+            chkVecX: document.getElementById('chk-vec-x'),
+            chkVecV: document.getElementById('chk-vec-v'),
+            chkVecA: document.getElementById('chk-vec-a'),
+
+            hudTime: document.getElementById('hud-time'),
+            hudPhase: document.getElementById('hud-phase'),
+            hudOmega: document.getElementById('hud-omega'),
+            hudX: document.getElementById('hud-x'),
+            hudV: document.getElementById('hud-v'),
+            hudA: document.getElementById('hud-a'),
+
+            calcOmega: document.getElementById('calc-omega'),
+            calcPeriod: document.getElementById('calc-period'),
+            calcFreq: document.getElementById('calc-freq'),
+            calcEnergy: document.getElementById('calc-energy'),
+            calcVmax: document.getElementById('calc-vmax'),
+            calcAmax: document.getElementById('calc-amax'),
+
+            harmonicSelect: document.getElementById('harmonic-type-select')
+        };
+
+        // Initialize App
+        window.addEventListener('load', () => {
+            simCanvas = document.getElementById('simCanvas');
+            simCtx = simCanvas.getContext('2d');
+
+            graphCanvas = document.getElementById('graphCanvas');
+            graphCtx = graphCanvas.getContext('2d');
+
+            otherCanvas = document.getElementById('otherHarmonicCanvas');
+            otherCtx = otherCanvas.getContext('2d');
+
+            resizeCanvases();
+            window.addEventListener('resize', resizeCanvases);
+
+            setupEventListeners();
+            updateCalculatedUI();
+            
+            // KaTeX auto render on load
+            if (window.renderMathInElement) {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        {left: '$$', right: '$$', display: true},
+                        {left: '$', right: '$', display: false}
+                    ]
+                });
+            }
+
+            // Start Main Loop
+            requestAnimationFrame(animationLoop);
+        });
+
+        function resizeCanvases() {
+            const setCanvasSize = (canvas) => {
+                if (!canvas) return;
+                const rect = canvas.parentElement.getBoundingClientRect();
+                canvas.width = rect.width * window.devicePixelRatio;
+                canvas.height = canvas.clientHeight * window.devicePixelRatio;
+            };
+            setCanvasSize(simCanvas);
+            setCanvasSize(graphCanvas);
+            setCanvasSize(otherCanvas);
+        }
+
+        function setupEventListeners() {
+            // Sliders
+            el.sliderA.addEventListener('input', (e) => {
+                state.A = parseFloat(e.target.value);
+                el.valA.innerText = `${state.A.toFixed(2)} m`;
+                updateCalculatedUI();
+            });
+            el.sliderK.addEventListener('input', (e) => {
+                state.k = parseFloat(e.target.value);
+                el.valK.innerText = `${state.k.toFixed(1)} N/m`;
+                updateCalculatedUI();
+            });
+            el.sliderM.addEventListener('input', (e) => {
+                state.m = parseFloat(e.target.value);
+                el.valM.innerText = `${state.m.toFixed(2)} kg`;
+                updateCalculatedUI();
+            });
+            el.sliderPhi.addEventListener('input', (e) => {
+                const deg = parseFloat(e.target.value);
+                state.phi = (deg * Math.PI) / 180;
+                el.valPhi.innerText = `${deg.toFixed(0)}° (${state.phi.toFixed(2)} rad)`;
+                updateCalculatedUI();
+            });
+
+            if (el.sliderB) {
+                el.sliderB.addEventListener('input', (e) => {
+                    state.b = parseFloat(e.target.value);
+                    if (el.valB) el.valB.innerText = state.b.toFixed(1);
+                });
+            }
+
+            // Buttons
+            el.btnPlay.addEventListener('click', togglePlay);
+            el.btnStep.addEventListener('click', () => {
+                state.isPlaying = false;
+                updatePlayBtnUI();
+                stepSimulation(state.dt);
+            });
+            el.btnReset.addEventListener('click', () => {
+                state.t = 0.0;
+                state.otherT = 0.0;
+                state.history = [];
+                state.otherHistory = [];
+                updateCalculatedUI();
+            });
+
+            // Base function toggle
+            el.btnCos.addEventListener('click', () => {
+                state.baseFunc = 'cos';
+                el.btnCos.className = "py-2 rounded-lg font-mono font-medium transition text-center bg-cyan-600 text-white shadow";
+                el.btnSin.className = "py-2 rounded-lg font-mono font-medium transition text-center text-gray-400 hover:text-white";
+                updateCalculatedUI();
+            });
+            el.btnSin.addEventListener('click', () => {
+                state.baseFunc = 'sin';
+                el.btnSin.className = "py-2 rounded-lg font-mono font-medium transition text-center bg-cyan-600 text-white shadow";
+                el.btnCos.className = "py-2 rounded-lg font-mono font-medium transition text-center text-gray-400 hover:text-white";
+                updateCalculatedUI();
+            });
+
+            // Vector Checks
+            el.chkVecX.addEventListener('change', (e) => state.showVecX = e.target.checked);
+            el.chkVecV.addEventListener('change', (e) => state.showVecV = e.target.checked);
+            el.chkVecA.addEventListener('change', (e) => state.showVecA = e.target.checked);
+
+            // Key Points toggle
+            el.btnKeypoints.addEventListener('click', () => {
+                state.showKeyPoints = !state.showKeyPoints;
+                el.btnKeypoints.classList.toggle('bg-rose-900/50', state.showKeyPoints);
+                el.btnKeypoints.classList.toggle('border-rose-700', state.showKeyPoints);
+            });
+
+            // Harmonic Select
+            if (el.harmonicSelect) {
+                el.harmonicSelect.addEventListener('change', (e) => {
+                    state.otherType = e.target.value;
+                    state.otherT = 0;
+                    state.otherHistory = [];
+                });
+            }
+        }
+
+        function togglePlay() {
+            state.isPlaying = !state.isPlaying;
+            updatePlayBtnUI();
+        }
+
+        function updatePlayBtnUI() {
+            const playIcon = document.getElementById('play-icon');
+            const playText = document.getElementById('play-text');
+            if (state.isPlaying) {
+                playIcon.className = "fa-solid fa-pause";
+                playText.innerText = "หยุดชั่วคราว";
+            } else {
+                playIcon.className = "fa-solid fa-play";
+                playText.innerText = "เล่น";
+            }
+        }
+
+        function stepSimulation(deltaTime) {
+            state.t += deltaTime;
+            state.otherT += deltaTime;
+
+            const inst = getInstantaneous(state.t);
+            
+            // Push history for graphs
+            state.history.push({
+                t: state.t,
+                x: inst.x,
+                v: inst.v,
+                a: inst.a
+            });
+            if (state.history.length > state.maxHistoryLength) {
+                state.history.shift();
+            }
+
+            // Calculate other harmonic data point
+            calculateOtherHarmonicStep(deltaTime);
+        }
+
+        function updateCalculatedUI() {
+            const { omega, period, freq, energy, vMax, aMax } = getPhysics();
+
+            el.calcOmega.innerText = `${omega.toFixed(2)} rad/s`;
+            el.calcPeriod.innerText = `${period.toFixed(2)} s`;
+            el.calcFreq.innerText = `${freq.toFixed(2)} Hz`;
+            el.calcEnergy.innerText = `${energy.toFixed(2)} J`;
+            el.calcVmax.innerText = `${vMax.toFixed(2)} m/s`;
+            el.calcAmax.innerText = `${aMax.toFixed(2)} m/s²`;
+
+            // Update Tab 2 Live Guide
+            const guideA = document.getElementById('guide-a');
+            const guideT = document.getElementById('guide-t');
+            const guidePhi = document.getElementById('guide-phi');
+            const guideOmega = document.getElementById('guide-omega');
+            const guideTVal = document.getElementById('guide-t-val');
+
+            if (guideA) guideA.innerText = state.A.toFixed(2);
+            if (guideT) guideT.innerText = period.toFixed(2);
+            if (guideTVal) guideTVal.innerText = period.toFixed(2);
+            if (guidePhi) guidePhi.innerText = state.phi.toFixed(2);
+            if (guideOmega) guideOmega.innerText = omega.toFixed(2);
+
+            // Re-render KaTeX in Guide if active
+            const constructedEq = document.getElementById('math-constructed-eq');
+            const velocityEq = document.getElementById('math-velocity-eq');
+            if (constructedEq && window.katex) {
+                const funcName = state.baseFunc === 'cos' ? '\\cos' : '\\sin';
+                const sign = state.phi >= 0 ? '+' : '';
+                katex.render(`x(t) = ${state.A.toFixed(2)} ${funcName}(${omega.toFixed(2)} t ${sign} ${state.phi.toFixed(2)})`, constructedEq, {displayMode: true});
+                
+                const vFuncName = state.baseFunc === 'cos' ? '-\\sin' : '\\cos';
+                katex.render(`v(t) = ${(vMax * (state.baseFunc === 'cos' ? -1 : 1)).toFixed(2)} ${state.baseFunc === 'cos' ? '\\sin' : '\\cos'}(${omega.toFixed(2)} t ${sign} ${state.phi.toFixed(2)})`, velocityEq, {displayMode: true});
+            }
+        }
+
+        // Main Animation Loop
+        function animationLoop() {
+            if (state.isPlaying) {
+                stepSimulation(state.dt);
+            }
+
+            // Update HUD values
+            const inst = getInstantaneous(state.t);
+            const physics = getPhysics();
+            
+            el.hudTime.innerText = state.t.toFixed(2);
+            el.hudPhase.innerText = `${((inst.phase * 180 / Math.PI) % 360).toFixed(1)}°`;
+            el.hudOmega.innerText = physics.omega.toFixed(2);
+            el.hudX.innerText = inst.x.toFixed(2);
+            el.hudV.innerText = inst.v.toFixed(2);
+            el.hudA.innerText = inst.a.toFixed(2);
+
+            // Render Canvases
+            drawSimulationCanvas(inst, physics);
+            drawGraphsCanvas(inst, physics);
+            drawOtherHarmonicCanvas();
+
+            requestAnimationFrame(animationLoop);
+        }
+
+        /**
+         * 1. Draw Simulation Canvas: Reference Circle + Spring Mass
+         */
+        function drawSimulationCanvas(inst, physics) {
+            const w = simCanvas.width;
+            const h = simCanvas.height;
+            const ctx = simCtx;
+
+            ctx.clearRect(0, 0, w, h);
+
+            // Responsive Layout Coordinates
+            const circleCenterX = w * 0.28;
+            const centerY = h * 0.5;
+            const maxRadius = Math.min(w * 0.2, h * 0.38);
+            const radius = (state.A / 4.0) * maxRadius; // scale A (max 4m)
+
+            const springCenterX = w * 0.72;
+
+            // Draw Background Grid / Axes
+            ctx.strokeStyle = '#1F2937';
+            ctx.lineWidth = 1;
+            
+            // Horizontal Center Equilibrium Line
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            ctx.moveTo(20, centerY);
+            ctx.lineTo(w - 20, centerY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Labels
+            ctx.fillStyle = '#6B7280';
+            ctx.font = '12px Sarabun';
+            ctx.fillText('จุดสมดุล (y = 0)', 25, centerY - 8);
+
+            // --- A. Reference Circle (UCM) ---
+            // Outer Circle
+            ctx.strokeStyle = '#374151';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(circleCenterX, centerY, radius, 0, 2 * Math.PI);
+            ctx.stroke();
+
+            // Circle Axes
+            ctx.strokeStyle = '#1F2937';
+            ctx.beginPath();
+            ctx.moveTo(circleCenterX - radius - 15, centerY);
+            ctx.lineTo(circleCenterX + radius + 15, centerY);
+            ctx.moveTo(circleCenterX, centerY - radius - 15);
+            ctx.lineTo(circleCenterX, centerY + radius + 15);
+            ctx.stroke();
+
+            // Point on Circle
+            // Angle theta: state.baseFunc cos or sin
+            const currentAngle = inst.phase;
+            // Coordinate on Circle: Projection on Y axis represents y(t)
+            // If cos mode: y = A cos(theta), so angle from top
+            // standard canvas angle 0 is right (3 o'clock), counter-clockwise
+            let circlePtX, circlePtY;
+            if (state.baseFunc === 'cos') {
+                circlePtX = circleCenterX + radius * Math.sin(currentAngle);
+                circlePtY = centerY - radius * Math.cos(currentAngle); // Canvas Y inverted
+            } else {
+                circlePtX = circleCenterX + radius * Math.cos(currentAngle);
+                circlePtY = centerY - radius * Math.sin(currentAngle);
+            }
+
+            // Radius Vector Line
+            ctx.strokeStyle = '#8B5CF6'; // Purple
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(circleCenterX, centerY);
+            ctx.lineTo(circlePtX, circlePtY);
+            ctx.stroke();
+
+            // Rotating Point P
+            ctx.fillStyle = '#A78BFA';
+            ctx.beginPath();
+            ctx.arc(circlePtX, circlePtY, 6, 0, 2 * Math.PI);
+            ctx.fill();
+
+            // Circle Label
+            ctx.fillStyle = '#9CA3AF';
+            ctx.font = 'bold 12px Prompt';
+            ctx.fillText('วงกลมอ้างอิง (UCM)', circleCenterX - 50, centerY + radius + 25);
+
+            // --- B. Spring-Mass System ---
+            const massY = centerY - (inst.x / state.A) * radius; // Invert Y for canvas
+            const massWidth = 50;
+            const massHeight = 40;
+
+            // Draw Top Support
+            ctx.fillStyle = '#374151';
+            ctx.fillRect(springCenterX - 40, 15, 80, 10);
+
+            // Draw Spring coils
+            ctx.strokeStyle = '#06B6D4'; // Cyan spring
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            const topY = 25;
+            const bottomY = massY - massHeight / 2;
+            const coils = 12;
+            const springWidth = 20;
+
+            ctx.moveTo(springCenterX, topY);
+            for (let i = 0; i <= coils; i++) {
+                const currY = topY + (bottomY - topY) * (i / coils);
+                const xOffset = (i === 0 || i === coils) ? 0 : (i % 2 === 0 ? springWidth / 2 : -springWidth / 2);
+                ctx.lineTo(springCenterX + xOffset, currY);
+            }
+            ctx.stroke();
+
+            // Draw Mass Box
+            ctx.fillStyle = '#1E293B';
+            ctx.strokeStyle = '#06B6D4';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(springCenterX - massWidth / 2, massY - massHeight / 2, massWidth, massHeight, 8);
+            ctx.fill();
+            ctx.stroke();
+
+            // Mass Label
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = 'bold 12px Fira Code';
+            ctx.textAlign = 'center';
+            ctx.fillText(`${state.m}kg`, springCenterX, massY + 4);
+            ctx.textAlign = 'left';
+
+            // --- C. Horizontal Projection Line (Connecting Link) ---
+            ctx.strokeStyle = '#F59E0B'; // Amber dashed
+            ctx.setLineDash([5, 5]);
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(circlePtX, circlePtY);
+            ctx.lineTo(springCenterX, massY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Projection Point on Y-axis of Circle
+            ctx.fillStyle = '#F59E0B';
+            ctx.beginPath();
+            ctx.arc(circleCenterX, circlePtY, 4, 0, 2 * Math.PI);
+            ctx.fill();
+
+            // --- D. Physical Vectors on Mass ---
+            const arrowScale = 12;
+
+            // Displacement Vector (x) - Green/Cyan
+            if (state.showVecX) {
+                drawArrow(ctx, springCenterX - 40, centerY, springCenterX - 40, massY, '#06B6D4', 3, 'x');
+            }
+
+            // Velocity Vector (v) - Amber
+            if (state.showVecV) {
+                // v direction: inverted canvas Y
+                const vPixels = - (inst.v / physics.vMax) * 45;
+                if (Math.abs(vPixels) > 2) {
+                    drawArrow(ctx, springCenterX + 35, massY, springCenterX + 35, massY + vPixels, '#F59E0B', 3, 'v');
+                }
+            }
+
+            // Acceleration Vector (a) - Rose
+            if (state.showVecA) {
+                const aPixels = - (inst.a / physics.aMax) * 45;
+                if (Math.abs(aPixels) > 2) {
+                    drawArrow(ctx, springCenterX + 55, massY, springCenterX + 55, massY + aPixels, '#F43F5E', 3, 'a');
+                }
+            }
+        }
+
+        // Helper: Draw Arrow Vector
+        function drawArrow(ctx, fromx, fromy, tox, toy, color, width, label) {
+            const headlen = 8;
+            const dx = tox - fromx;
+            const dy = toy - fromy;
+            const angle = Math.atan2(dy, dx);
+
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = width;
+
+            ctx.beginPath();
+            ctx.moveTo(fromx, fromy);
+            ctx.lineTo(tox, toy);
+            ctx.stroke();
+
+            // Arrowhead
+            ctx.beginPath();
+            ctx.moveTo(tox, toy);
+            ctx.lineTo(tox - headlen * Math.cos(angle - Math.PI / 6), toy - headlen * Math.sin(angle - Math.PI / 6));
+            ctx.lineTo(tox - headlen * Math.cos(angle + Math.PI / 6), toy - headlen * Math.sin(angle + Math.PI / 6));
+            ctx.closePath();
+            ctx.fill();
+
+            // Label
+            if (label) {
+                ctx.font = 'bold 11px Fira Code';
+                ctx.fillText(label, tox + (dx >= 0 ? 6 : -12), toy + (dy >= 0 ? 12 : -6));
+            }
+        }
+
+        /**
+         * 2. Draw Real-time Stacked Graphs (x-t, v-t, a-t)
+         */
+        function drawGraphsCanvas(inst, physics) {
+            const w = graphCanvas.width;
+            const h = graphCanvas.height;
+            const ctx = graphCtx;
+
+            ctx.clearRect(0, 0, w, h);
+
+            if (state.history.length < 2) return;
+
+            const paddingLeft = 45;
+            const paddingRight = 20;
+            const graphWidth = w - paddingLeft - paddingRight;
+            
+            // 3 Sub-panel heights
+            const panelHeight = (h - 40) / 3;
+
+            const panels = [
+                { title: 'x(t) [ตำแหน่ง]', color: '#06B6D4', key: 'x', maxVal: state.A, yCenter: 20 + panelHeight / 2 },
+                { title: 'v(t) [ความเร็ว]', color: '#F59E0B', key: 'v', maxVal: physics.vMax, yCenter: 20 + panelHeight * 1.5 },
+                { title: 'a(t) [ความเร่ง]', color: '#F43F5E', key: 'a', maxVal: physics.aMax, yCenter: 20 + panelHeight * 2.5 }
+            ];
+
+            // Time window (show last 8 seconds of data)
+            const timeWindow = 8.0;
+            const latestT = state.history[state.history.length - 1].t;
+            const startT = Math.max(0, latestT - timeWindow);
+
+            panels.forEach((p, idx) => {
+                // Background Sub-panel
+                ctx.fillStyle = '#0F172A';
+                ctx.fillRect(paddingLeft, p.yCenter - panelHeight / 2 + 3, graphWidth, panelHeight - 6);
+                
+                // Axis Centerline
+                ctx.strokeStyle = '#374151';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(paddingLeft, p.yCenter);
+                ctx.lineTo(paddingLeft + graphWidth, p.yCenter);
+                ctx.stroke();
+
+                // Y-Axis Labels
+                ctx.fillStyle = p.color;
+                ctx.font = 'bold 11px Prompt';
+                ctx.fillText(p.title, 5, p.yCenter - panelHeight / 2 + 14);
+
+                // Max / Min bounds
+                ctx.fillStyle = '#6B7280';
+                ctx.font = '9px Fira Code';
+                ctx.fillText(`+${p.maxVal.toFixed(1)}`, 5, p.yCenter - panelHeight / 2 + 25);
+                ctx.fillText(`-${p.maxVal.toFixed(1)}`, 5, p.yCenter + panelHeight / 2 - 5);
+
+                // Plot Line
+                ctx.strokeStyle = p.color;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+
+                let started = false;
+                for (let i = 0; i < state.history.length; i++) {
+                    const pt = state.history[i];
+                    if (pt.t < startT) continue;
+
+                    const xPixel = paddingLeft + ((pt.t - startT) / timeWindow) * graphWidth;
+                    const val = pt[p.key];
+                    const yPixel = p.yCenter - (val / (p.maxVal * 1.15)) * (panelHeight / 2 - 8);
+
+                    if (!started) {
+                        ctx.moveTo(xPixel, yPixel);
+                        started = true;
+                    } else {
+                        ctx.lineTo(xPixel, yPixel);
+                    }
+                }
+                ctx.stroke();
+
+                // Draw Key Points (Peaks / Zeros) if toggled
+                if (state.showKeyPoints) {
+                    for (let i = 1; i < state.history.length - 1; i++) {
+                        const pt = state.history[i];
+                        if (pt.t < startT) continue;
+                        
+                        const prev = state.history[i-1][p.key];
+                        const curr = state.history[i][p.key];
+                        const next = state.history[i+1][p.key];
+
+                        // Peak or Trough
+                        const isPeak = (curr > prev && curr >= next && curr > p.maxVal * 0.8);
+                        const isZero = (prev * next < 0);
+
+                        if (isPeak || isZero) {
+                            const xPixel = paddingLeft + ((pt.t - startT) / timeWindow) * graphWidth;
+                            const yPixel = p.yCenter - (curr / (p.maxVal * 1.15)) * (panelHeight / 2 - 8);
+
+                            ctx.fillStyle = isPeak ? '#F43F5E' : '#10B981';
+                            ctx.beginPath();
+                            ctx.arc(xPixel, yPixel, 3.5, 0, 2 * Math.PI);
+                            ctx.fill();
+                        }
+                    }
+                }
+            });
+
+            // Draw Sync Time Cursor (Vertical Red/Cyan Line at latest T)
+            const currentXPixel = paddingLeft + ((latestT - startT) / timeWindow) * graphWidth;
+            ctx.strokeStyle = '#06B6D4';
+            ctx.lineWidth = 1.5;
+            ctx.setLineDash([3, 3]);
+            ctx.beginPath();
+            ctx.moveTo(currentXPixel, 10);
+            ctx.lineTo(currentXPixel, h - 15);
+            ctx.stroke();
+            ctx.setLineDash([]);
+        }
+
+        /**
+         * 3. Draw Other Harmonic Motions (Damped / Forced)
+         */
+        function calculateOtherHarmonicStep(dt) {
+            const omega0 = Math.sqrt(state.k / state.m);
+            const t = state.otherT;
+            let x = 0;
+
+            if (state.otherType === 'shm') {
+                x = state.A * Math.cos(omega0 * t);
+            } else if (state.otherType === 'underdamped') {
+                const gamma = state.b / (2 * state.m);
+                const omegaD = Math.sqrt(Math.max(0.01, omega0 * omega0 - gamma * gamma));
+                x = state.A * Math.exp(-gamma * t) * Math.cos(omegaD * t);
+            } else if (state.otherType === 'critically_damped') {
+                const gamma = omega0; // b_critical = 2 sqrt(km)
+                x = state.A * (1 + gamma * t) * Math.exp(-gamma * t);
+            } else if (state.otherType === 'overdamped') {
+                const gamma = 2.5;
+                x = state.A * Math.exp(-gamma * t * 0.5);
+            } else if (state.otherType === 'resonance') {
+                // Driven at natural frequency (Resonance!)
+                const omegaDrive = omega0;
+                const F0 = 1.5;
+                // Amplitude grows with time
+                x = (F0 / (2 * state.m * omega0)) * t * Math.sin(omegaDrive * t);
+            }
+
+            state.otherHistory.push({ t, x });
+            if (state.otherHistory.length > 300) state.otherHistory.shift();
+        }
+
+        function drawOtherHarmonicCanvas() {
+            if (!otherCanvas || !otherCtx) return;
+            const w = otherCanvas.width;
+            const h = otherCanvas.height;
+            const ctx = otherCtx;
+
+            ctx.clearRect(0, 0, w, h);
+
+            const centerY = h / 2;
+            const paddingLeft = 35;
+            const graphWidth = w - paddingLeft - 15;
+
+            // Axis
+            ctx.strokeStyle = '#374151';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(paddingLeft, centerY);
+            ctx.lineTo(w - 15, centerY);
+            ctx.stroke();
+
+            if (state.otherHistory.length < 2) return;
+
+            const latestT = state.otherHistory[state.otherHistory.length - 1].t;
+            const timeWindow = 10.0;
+            const startT = Math.max(0, latestT - timeWindow);
+
+            // Dynamic color mapping based on type
+            const colors = {
+                shm: '#06B6D4',
+                underdamped: '#8B5CF6',
+                critically_damped: '#F59E0B',
+                overdamped: '#6B7280',
+                resonance: '#F43F5E'
+            };
+
+            ctx.strokeStyle = colors[state.otherType] || '#06B6D4';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+
+            let started = false;
+            for (let i = 0; i < state.otherHistory.length; i++) {
+                const pt = state.otherHistory[i];
+                if (pt.t < startT) continue;
+
+                const xPixel = paddingLeft + ((pt.t - startT) / timeWindow) * graphWidth;
+                // Scale factor
+                const scale = state.otherType === 'resonance' ? 15 : (h * 0.38 / state.A);
+                const yPixel = centerY - pt.x * scale;
+
+                if (!started) {
+                    ctx.moveTo(xPixel, yPixel);
+                    started = true;
+                } else {
+                    ctx.lineTo(xPixel, yPixel);
+                }
+            }
+            ctx.stroke();
+
+            // Exponential Envelope line for Underdamped
+            if (state.otherType === 'underdamped') {
+                const gamma = state.b / (2 * state.m);
+                ctx.strokeStyle = '#C084FC';
+                ctx.lineWidth = 1;
+                ctx.setLineDash([4, 4]);
+
+                // Upper envelope
+                ctx.beginPath();
+                started = false;
+                for (let i = 0; i < state.otherHistory.length; i++) {
+                    const pt = state.otherHistory[i];
+                    if (pt.t < startT) continue;
+                    const xPixel = paddingLeft + ((pt.t - startT) / timeWindow) * graphWidth;
+                    const env = state.A * Math.exp(-gamma * pt.t);
+                    const yPixel = centerY - env * (h * 0.38 / state.A);
+                    if (!started) { ctx.moveTo(xPixel, yPixel); started = true; }
+                    else { ctx.lineTo(xPixel, yPixel); }
+                }
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+        }
+
+        // Tab Switching Function
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('border-cyan-500', 'text-cyan-400', 'bg-gray-900/50');
+                btn.classList.add('border-transparent', 'text-gray-400');
+            });
+
+            document.getElementById(tabId).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tab-btn-${tabId.replace('tab-', '')}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('border-transparent', 'text-gray-400');
+                activeBtn.classList.add('border-cyan-500', 'text-cyan-400', 'bg-gray-900/50');
+            }
+
+            // Re-render KaTeX in tabs if needed
+            if (window.renderMathInElement) {
+                renderMathInElement(document.getElementById(tabId));
+            }
+        }
+
+        // Smooth Scroll Helper
+        function scrollToSection(id) {
+            document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
